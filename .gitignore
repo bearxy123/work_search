@@ -1,0 +1,31 @@
+# ===== Python =====
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# ===== 浏览器 profile（含登录 cookie / 本地存储，绝不能提交）=====
+.browser-profile*/
+playwright-report/
+test-results/
+
+# ===== 运行产物与个人数据（运行后会不断产生，全部忽略）=====
+data/
+求职匹配看板.html
+*.xlsx
+*.log
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+*.pem
+*.key
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

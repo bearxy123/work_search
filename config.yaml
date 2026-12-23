@@ -1,0 +1,139 @@
+# ============================================
+#  求职匹配工作台 - 主配置
+#  改这里就能改搜索条件、匹配规则，不用动代码
+# ============================================
+
+profile:
+  name: "示例用户"
+  # 目标岗位名（用于岗位标题匹配 + 招呼话术）
+  target_titles:
+    - "系统集成工程师"
+    - "交付工程师"
+    - "实施工程师"
+    - "售前工程师"
+    - "解决方案工程师"
+    - "HPC工程师"
+    - "智算平台工程师"
+    - "技术支持工程师"
+    - "测试工程师"
+    - "运维工程师"
+  current_city: "武汉"
+  # 期望城市，空列表 = 不限
+  cities: ["武汉"]
+  acceptable_remote: true
+  # 期望月薪（单位 K，税前），用于薪资匹配打分
+  expected_monthly_salary: 18
+  min_monthly_salary: 13
+  # null = 从简历自动推断
+  years_experience: null
+  degree: "本科"
+
+search:
+  # 关键词会逐个在站内搜索，结果自动去重（也可以在看板「搜索关键词」页改，保存后自动写回这里）
+  keywords:
+    - "运维"
+    - "实施"
+    - "系统集成"
+    - "智算"
+    - "服务器"
+    - "交付"
+  # 每个关键词抓几页（显式模式；1 页 ≈ 30~40 条；默认计划模式每个任务只抓 1 页）
+  pages: 1
+  # 兼容旧命令的默认城市（= 城市计划里的 T1 武汉）
+  city_code_boss: "101200100"
+  city_code_liepin: "170020"
+  # 城市优先级计划：tier 越小越优先；没填某站城市码则该站跳过这个城市
+  # T1 武汉 → T2 武汉周边 → T3 长沙/合肥/南昌 → T4 深圳/上海/珠海/广州/南京/杭州
+  city_plan:
+    # ---- T1 武汉 ----
+    - { name: "武汉", tier: 1, boss: "101200100", liepin: "170020" }
+    # ---- T2 武汉周边（猎聘无独立城市码，留给 BOSS）----
+    - { name: "鄂州", tier: 2, boss: "101200300", liepin: "" }
+    - { name: "黄石", tier: 2, boss: "101200600", liepin: "" }
+    - { name: "黄冈", tier: 2, boss: "101200500", liepin: "" }
+    - { name: "孝感", tier: 2, boss: "101200400", liepin: "" }
+    - { name: "咸宁", tier: 2, boss: "101200700", liepin: "" }
+    - { name: "仙桃", tier: 2, boss: "101201600", liepin: "" }
+    - { name: "潜江", tier: 2, boss: "101201700", liepin: "" }
+    - { name: "天门", tier: 2, boss: "101201500", liepin: "" }
+    - { name: "荆州", tier: 2, boss: "101200800", liepin: "" }
+    - { name: "荆门", tier: 2, boss: "101201400", liepin: "" }
+    - { name: "随州", tier: 2, boss: "101201300", liepin: "" }
+    # ---- T3 长沙 / 合肥 / 南昌 ----
+    - { name: "长沙", tier: 3, boss: "101250100", liepin: "180020" }
+    - { name: "合肥", tier: 3, boss: "101220100", liepin: "080020" }
+    - { name: "南昌", tier: 3, boss: "101240100", liepin: "" }
+    # ---- T4 深圳 / 上海 / 珠海 / 广州 / 南京 / 杭州 ----
+    - { name: "深圳", tier: 4, boss: "101280600", liepin: "050090" }
+    - { name: "上海", tier: 4, boss: "101020100", liepin: "020020" }
+    - { name: "珠海", tier: 4, boss: "101280700", liepin: "050140" }
+    - { name: "广州", tier: 4, boss: "101280100", liepin: "050020" }
+    - { name: "南京", tier: 4, boss: "101190100", liepin: "060020" }
+    - { name: "杭州", tier: 4, boss: "101210100", liepin: "070020" }
+  # 每站每天给 T1~T4 各分多少页预算（合计应 ≤ collector.daily_page_limit）
+  tier_daily_pages: [5, 4, 3, 3]
+
+collector:
+  port: 9222
+  browser: "chrome"          # chrome | edge
+  profile_dir: ".browser-profile"   # 独立浏览器配置目录，登录态持久保存
+  headless: false            # 必须 false：真实窗口 + 真实指纹，最不容易被风控
+  # 两站分开 profile：BOSS 需要登录；猎聘在「登录态+自动化」下会被 lp-security 检测，
+  # 未登录的独立 profile 反而稳定，所以给猎聘一套干净的。
+  profiles:
+    boss:
+      port: 9222
+      dir: ".browser-profile"
+    liepin:
+      port: 9333
+      dir: ".browser-profile-liepin"
+  # 拦截风控/检测脚本（请求阶段 abort）。猎聘的 lp-security 是纯前端判定，
+  # 不拦它页面会在 1.4 秒后自己跳 about:blank，一条业务请求都发不出去。
+  block_scripts_by_site:
+    liepin:
+      - "security.min.js"
+      - "fe-lib-pc/v6/security"
+      - "tencent-device-sdk"
+      - "secsdk"
+  # 每站每天最多抓多少页，超出当天自动停止（控频，保护账号）
+  daily_page_limit: 15
+  min_delay: 3.0             # 每次翻页最小间隔（秒）
+  max_delay: 7.5             # 最大间隔（秒）
+  page_size: 30
+  # 命中验证码/风控时最多等多久让你手动过验证（秒），超时则跳过该关键词
+  captcha_timeout: 180
+  # 被风控后进入冷却期的分钟数，期间不再请求该站
+  cooldown_minutes: 30
+  # 补抓 JD 详情：控频参数（防爬：逐条慢、批次长停顿、每日限额、风控即停）
+  enrich:
+    daily_limit: 100          # 每站每天最多补抓多少条 JD 详情
+    min_delay: 2.5            # 每条详情之间的最小间隔（秒）
+    max_delay: 6.0            # 最大间隔（秒）
+    batch_size: 8             # 每抓多少条插入一次长停顿
+    batch_pause_min: 12       # 长停顿最短（秒）
+    batch_pause_max: 25       # 长停顿最长（秒）
+
+# JD 准入门槛：正文少于 min_length 字视为「没抓到 JD」，不参与匹配、不进 Excel 报告、不出现在看板
+jd:
+  min_length: 60
+
+match:
+  # 城市分级分：T1 武汉 / T2 武汉周边 / T3 长沙合肥南昌 / T4 深圳上海珠海广州南京杭州
+  city_tier_scores: [1.0, 0.9, 0.78, 0.66]
+  city_out_of_scope_score: 0.2
+  # 严格城市范围：不在 city_plan 里且非远程的岗位直接跳过
+  strict_city_scope: true
+  weights:
+    skills: 0.40       # 技能覆盖率（含必备项加权）
+    semantic: 0.20     # 简历原文 vs JD 语义相似度
+    title: 0.12        # 岗位名与你的目标岗位吻合度
+    experience: 0.12   # 年限匹配
+    education: 0.06    # 学历匹配
+    salary: 0.06       # 薪资匹配
+    city: 0.04         # 城市匹配
+  # 低于这个分不进入推荐列表
+  min_score: 55
+  # 公司名含这些词直接降权（外包/派遣类岗位多，投递性价比低）
+  exclude_company_keywords: ["外包", "驻场", "人力资源", "人才服务", "派遣", "劳务"]
+  # 岗位名含这些词直接过滤
+  exclude_title_keywords: ["实习生", "兼职", "销售", "客服", "猎头"]
